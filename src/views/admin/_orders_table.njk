@@ -1,0 +1,27 @@
+<div class="overflow-x-auto">
+<table class="w-full text-sm">
+  <thead class="text-white/40 text-xs uppercase tracking-widest text-left">
+    <tr class="border-b hairline">
+      <th class="py-2 pr-4">Order</th><th class="py-2 pr-4">Item</th><th class="py-2 pr-4">Cost→Sale</th>
+      <th class="py-2 pr-4">Status</th><th class="py-2 pr-4">Buyer</th><th class="py-2">When</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for o in orders %}
+    <tr class="border-b hairline/50">
+      <td class="py-2.5 pr-4 font-mono text-xs"><a href="/order/{{ o.token }}" class="text-accent-400 hover:underline">{{ o.token.substring(0,8) }}</a></td>
+      <td class="py-2.5 pr-4">{{ o.region }} {{ o.kind }}{% if o.account_username %}<br><span class="text-white/40 text-xs">{{ o.account_username }}</span>{% endif %}</td>
+      <td class="py-2.5 pr-4 text-white/60">${{ o.owner_price }} → <span class="text-white">${{ o.sale_price }}</span></td>
+      <td class="py-2.5 pr-4">
+        {% set colors = {'completed':'text-green-400','pending_payment':'text-yellow-400','paid':'text-yellow-400','error':'text-red-400','expired':'text-white/40','cancelled':'text-white/40','paid_late':'text-red-400','creating':'text-white/40'} %}
+        <span class="{{ colors[o.status] | default('text-white/60') }}">{{ o.status }}</span>
+      </td>
+      <td class="py-2.5 pr-4 text-white/50 text-xs">{{ o.buyer_email | default('—') }}</td>
+      <td class="py-2.5 text-white/40 text-xs">{{ o.created_at }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="py-8 text-center text-white/40">No orders yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>

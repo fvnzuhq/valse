@@ -1,0 +1,86 @@
+{% extends "layout.njk" %}
+{% block title %}Order · {{ shop.name }}{% endblock %}
+{% block body %}
+<section class="max-w-xl mx-auto px-4 py-16" x-data="orderPage('{{ token }}')" x-init="init()">
+  <div class="bg-card border hairline rounded-2xl p-8">
+    <p class="text-xs text-white/40 uppercase tracking-widest">Order</p>
+    <p class="font-mono text-sm text-white/60 mb-6">{{ token }}</p>
+
+    <!-- Pending payment -->
+    <template x-if="['creating','pending_payment','paid'].includes(status)">
+      <div>
+        <div class="flex items-center gap-3 mb-4">
+          <span class="w-3 h-3 rounded-full bg-accent-500 animate-pulse"></span>
+          <span class="font-bold" x-text="status==='paid' ? 'Payment received — delivering…' : 'Waiting for payment'"></span>
+        </div>
+        <p class="text-white/60 text-sm mb-6">Your account is reserved. It will appear here automatically the moment your payment confirms — keep this page open.</p>
+        <div class="flex flex-col gap-3" x-show="status==='pending_payment'">
+          <a :href="checkout_url" x-show="checkout_url" target="_blank"
+             class="bg-accent-500 hover:bg-accent-600 text-white font-bold py-3 rounded-lg text-center transition">Pay with card</a>
+          <a :href="crypto_checkout_url" x-show="crypto_checkout_url" target="_blank"
+             class="border border-accent-500 text-accent-400 hover:bg-accent-500/10 font-bold py-3 rounded-lg text-center transition">Pay with crypto</a>
+        </div>
+      </div>
+    </template>
+
+    <!-- Completed -->
+    <template x-if="status==='completed'">
+      <div>
+        <div class="flex items-center gap-3 mb-6">
+          <span class="w-3 h-3 rounded-full bg-green-500"></span>
+          <span class="font-bold text-green-400">Delivered</span>
+        </div>
+        <p class="text-white/60 text-sm mb-4">Here are your login details. Save them now, and test the account within 15 minutes.</p>
+        <div class="space-y-2 font-mono text-sm">
+          <template x-for="[k,v] in credRows()" :key="k">
+            <div class="flex justify-between gap-4 bg-white/[0.03] border hairline rounded-lg px-4 py-2.5">
+              <span class="text-white/40 uppercase text-[11px] tracking-widest" x-text="k"></span>
+              <span class="text-white text-right break-all" x-text="v"></span>
+            </div>
+          </template>
+        </div>
+      </div>
+    </template>
+
+    <!-- Terminal failure states -->
+    <template x-if="['expired','cancelled','paid_late','error'].includes(status)">
+      <div>
+        <div class="flex items-center gap-3 mb-4">
+          <span class="w-3 h-3 rounded-full bg-white/30"></span>
+          <span class="font-bold" x-text="statusLabel()"></span>
+        </div>
+        <p class="text-white/60 text-sm" x-text="statusHelp()"></p>
+        <a href="/#stock" class="inline-block mt-6 text-accent-400 hover:text-accent-300 font-bold">Browse accounts →</a>
+      </div>
+    </template>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function orderPage(token){
+  return {
+    token, status:'creating', checkout_url:null, crypto_checkout_url:null, credentials:null, timer:null,
+    async init(){ await this.poll(); this.timer = setInterval(()=>this.poll(), 4000); },
+    async poll(){
+      try{
+        const r = await fetch('/api/order/'+this.token); if(!r.ok) return;
+        const o = await r.json();
+        this.status=o.status; this.checkout_url=o.checkout_url; this.crypto_checkout_url=o.crypto_checkout_url; this.credentials=o.credentials;
+        if(['completed','expired','cancelled','paid_late','error'].includes(o.status)) clearInterval(this.timer);
+      }catch(e){}
+    },
+    credRows(){ const c=this.credentials||{}; const order=['username','password','region','rank','peak','level','vp','skin_count','skins'];
+      return order.filter(k=>c[k]!=null).map(k=>[k, Array.isArray(c[k])?c[k].join(', '):c[k]]); },
+    statusLabel(){ return {expired:'Reservation expired',cancelled:'Order cancelled',paid_late:'Paid too late',error:'Delivery problem'}[this.status]||this.status; },
+    statusHelp(){ return {
+      expired:'Nobody paid before the hold ran out, so the account went back on sale. No charge was made.',
+      cancelled:'This order was cancelled. No charge was made.',
+      paid_late:'The payment landed after the hold expired and the account was already gone. Contact support with this order id.',
+      error:'Something went wrong delivering this account. Contact support with this order id and you will be sorted out.'
+    }[this.status]||''; }
+  };
+}
+</script>
+{% endblock %}

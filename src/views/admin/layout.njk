@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin · {{ shop.name }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config={theme:{extend:{fontFamily:{sans:['Play','sans-serif']},colors:{accent:{400:'#e5476a',500:'#d71539',600:'#b81030'},card:'#0b0b11',background:'#06060c'}}}};
+  </script>
+  <style>:root{color-scheme:dark}body{font-family:'Play',sans-serif;background:#06060c;color:#fff}.hairline{border-color:rgba(255,255,255,.07)}</style>
+</head>
+<body class="min-h-screen flex">
+  <aside class="w-56 shrink-0 border-r hairline p-4 hidden md:flex flex-col gap-1">
+    <a href="/admin" class="flex items-center gap-2 font-bold mb-6 px-2">
+      <span class="w-2.5 h-2.5 rotate-45 bg-accent-500"></span> {{ shop.name }}
+    </a>
+    {% set nav = [['/admin','Dashboard'],['/admin/orders','Orders'],['/admin/stock','Live stock'],['/admin/settings','Settings'],['/admin/replacements','Replacements']] %}
+    {% for item in nav %}
+      <a href="{{ item[0] }}" class="px-3 py-2 rounded-lg text-sm {{ 'bg-accent-500 text-white' if active == item[1] else 'text-white/60 hover:bg-white/5' }}">{{ item[1] }}</a>
+    {% endfor %}
+    <form method="post" action="/admin/logout" class="mt-auto">
+      <button class="w-full text-left px-3 py-2 rounded-lg text-sm text-white/40 hover:bg-white/5">Log out</button>
+    </form>
+  </aside>
+  <main class="flex-1 p-6 md:p-10 max-w-5xl">
+    <h1 class="text-2xl font-bold mb-6">{{ active }}</h1>
+    {% if flash %}<div class="mb-6 bg-accent-500/10 border border-accent-500/40 text-accent-400 rounded-lg px-4 py-3 text-sm">{{ flash }}</div>{% endif %}
+    {% block body %}{% endblock %}
+  </main>
+</body>
+</html>

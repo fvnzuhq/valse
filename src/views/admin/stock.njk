@@ -1,0 +1,30 @@
+{% extends "admin/layout.njk" %}
+{% block body %}
+{% if apiError %}<div class="mb-6 bg-red-500/10 border border-red-500/40 text-red-300 rounded-lg px-4 py-3 text-sm">QVSP error: {{ apiError }}</div>{% endif %}
+<div class="flex gap-2 mb-6 text-sm">
+  <a href="/admin/stock?kind=skinned" class="px-4 py-1.5 rounded-lg {{ 'bg-accent-500' if kind=='skinned' else 'bg-white/5' }}">Skinned</a>
+  <a href="/admin/stock?kind=ranked" class="px-4 py-1.5 rounded-lg {{ 'bg-accent-500' if kind=='ranked' else 'bg-white/5' }}">Ranked</a>
+</div>
+<p class="text-white/40 text-sm mb-3">{{ items|length }} in stock · your cost → buyer price (current markup applied)</p>
+<div class="bg-card border hairline rounded-xl overflow-x-auto">
+<table class="w-full text-sm">
+  <thead class="text-white/40 text-xs uppercase tracking-widest text-left"><tr class="border-b hairline">
+    <th class="py-2 px-4">Region</th><th class="py-2 px-4">Rank</th><th class="py-2 px-4">Peak</th><th class="py-2 px-4">Lvl</th>
+    {% if kind=='skinned' %}<th class="py-2 px-4">Skins</th><th class="py-2 px-4">VP</th>{% endif %}
+    <th class="py-2 px-4">Cost</th><th class="py-2 px-4">Your price</th><th class="py-2 px-4">Margin</th>
+  </tr></thead>
+  <tbody>
+  {% for it in items %}
+    <tr class="border-b hairline/50">
+      <td class="py-2.5 px-4">{{ it.region }}</td><td class="py-2.5 px-4">{{ it.rank }}</td>
+      <td class="py-2.5 px-4 text-white/50">{{ it.peak }}</td><td class="py-2.5 px-4">{{ it.level }}</td>
+      {% if kind=='skinned' %}<td class="py-2.5 px-4 text-white/50">{{ it.skin_count }}</td><td class="py-2.5 px-4 text-white/50">{{ it.vp }}</td>{% endif %}
+      <td class="py-2.5 px-4 text-white/50">${{ it.price }}</td>
+      <td class="py-2.5 px-4 font-bold text-accent-400">${{ it.sale }}</td>
+      <td class="py-2.5 px-4 text-green-400">+${{ it.margin }}</td>
+    </tr>
+  {% else %}<tr><td colspan="9" class="py-8 text-center text-white/40">No stock for this kind.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

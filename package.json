@@ -1,0 +1,20 @@
+{
+  "name": "qvsp-shop",
+  "version": "1.0.0",
+  "description": "Self-hosted Valorant account storefront powered by the QVSP Reseller API",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.8.1",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "nunjucks": "^3.2.4"
+  }
+}

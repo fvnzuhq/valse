@@ -1,0 +1,52 @@
+{% extends "admin/layout.njk" %}
+{% block body %}
+{% if apiError %}
+  <div class="mb-6 bg-red-500/10 border border-red-500/40 text-red-300 rounded-lg px-4 py-3 text-sm">
+    Couldn't reach QVSP: {{ apiError }}. Check your API key.
+  </div>
+{% endif %}
+
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+  {% set cards = [
+    ['Owed to you', '$' + (earnings.total_owed | default(0)), 'Paid out in crypto on request (min $50)'],
+    ['Unsettled markup', '$' + (earnings.unsettled_markup | default(0)), (earnings.orders_unsettled | default(0)) + ' orders'],
+    ['Wallet balance', '$' + (balance.balance | default(0)), 'Funds for wallet-mode orders'],
+    ['Completed orders', counts.completed, counts.total + ' total tracked']
+  ] %}
+  {% for c in cards %}
+    <div class="bg-card border hairline rounded-xl p-5">
+      <p class="text-xs text-white/40 uppercase tracking-widest">{{ c[0] }}</p>
+      <p class="text-2xl font-bold mt-2">{{ c[1] }}</p>
+      <p class="text-xs text-white/40 mt-1">{{ c[2] }}</p>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="grid gap-4 lg:grid-cols-2">
+  <div class="bg-card border hairline rounded-xl p-5">
+    <p class="font-bold mb-3">Payout status</p>
+    {% if earnings.payable %}
+      <p class="text-green-400 text-sm">You're over the ${{ earnings.min_payout }} minimum. DM QVSP to request a payout.</p>
+    {% else %}
+      <p class="text-white/60 text-sm">${{ earnings.short_by | default(0) }} short of the ${{ earnings.min_payout | default(50) }} payout minimum. It rolls into the next payout.</p>
+    {% endif %}
+  </div>
+  <div class="bg-card border hairline rounded-xl p-5">
+    <p class="font-bold mb-3">Delivery webhook</p>
+    {% if webhook.set %}
+      <p class="text-sm text-white/60 break-all">→ {{ webhook.url }}</p>
+      <p class="text-xs text-white/40 mt-2">Delivered {{ webhook.delivered | default(0) }} · Failed {{ webhook.failed | default(0) }}</p>
+    {% else %}
+      <p class="text-sm text-white/60">Not registered. Set <code>PUBLIC_URL</code> and restart, or register it in Settings.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="bg-card border hairline rounded-xl p-5 mt-4">
+  <div class="flex items-center justify-between mb-3">
+    <p class="font-bold">Recent orders</p>
+    <a href="/admin/orders" class="text-accent-400 text-sm hover:text-accent-300">View all →</a>
+  </div>
+  {% include "admin/_orders_table.njk" %}
+</div>
+{% endblock %}

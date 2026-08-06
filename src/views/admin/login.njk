@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin login · {{ shop.name }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{font-family:'Play',sans-serif;background:#06060c;color:#fff}</style></head>
+<body class="min-h-screen flex items-center justify-center p-4">
+  <form method="post" action="/admin/login" class="bg-[#0b0b11] border border-white/10 rounded-2xl p-8 w-full max-w-sm">
+    <div class="flex items-center gap-2 font-bold text-lg mb-6"><span class="w-2.5 h-2.5 rotate-45" style="background:#d71539"></span> {{ shop.name }} admin</div>
+    {% if error %}<p class="text-[#e5476a] text-sm mb-4">{{ error }}</p>{% endif %}
+    <input type="password" name="password" placeholder="Admin password" autofocus
+      class="w-full bg-white/[0.03] border border-white/10 rounded-lg px-3 py-2.5 mb-4 outline-none focus:border-[#d71539]">
+    <button class="w-full text-white font-bold py-2.5 rounded-lg" style="background:#d71539">Log in</button>
+  </form>
+</body></html>

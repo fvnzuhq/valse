@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ shop.name }}{% endblock %}</title>
+  <meta name="description" content="{{ shop.tagline }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Play', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+          colors: {
+            accent: {
+              300: 'color-mix(in srgb, rgb(var(--cl-accent)) 50%, white)',
+              400: 'color-mix(in srgb, rgb(var(--cl-accent)) 70%, white)',
+              500: 'rgb(var(--cl-accent))',
+              600: 'color-mix(in srgb, rgb(var(--cl-accent)), black 12%)',
+              700: 'color-mix(in srgb, rgb(var(--cl-accent)), black 30%)',
+            },
+            't-primary': 'rgb(var(--cl-t-primary))',
+            background: 'rgb(var(--cl-background))',
+            card: 'rgb(var(--cl-card))',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root{
+      --cl-accent:215 21 57;
+      --cl-background:6 6 12;
+      --cl-card:11 11 17;
+      --cl-t-primary:255 255 255;
+    }
+    body{ font-family:'Play',sans-serif; background:rgb(var(--cl-background)); color:rgb(var(--cl-t-primary)); }
+    [x-cloak]{ display:none !important; }
+    .glow{ box-shadow:0 0 0 1px rgba(var(--cl-accent),.25), 0 20px 60px -20px rgba(var(--cl-accent),.35); }
+    .hairline{ border-color:rgba(255,255,255,.06); }
+    ::selection{ background:rgba(var(--cl-accent),.35); }
+  </style>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="min-h-screen antialiased">
+  <div class="pointer-events-none fixed inset-0 -z-10 opacity-60"
+       style="background:radial-gradient(60% 40% at 50% -10%, rgba(var(--cl-accent),.18), transparent 70%)"></div>
+
+  <header class="border-b hairline sticky top-0 z-40 backdrop-blur bg-background/70">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2 font-bold tracking-wide">
+        <span class="inline-block w-2.5 h-2.5 rotate-45 bg-accent-500"></span>
+        <span class="text-lg">{{ shop.name }}</span>
+      </a>
+      <nav class="flex items-center gap-6 text-sm text-white/70">
+        <a href="/#stock" class="hover:text-white transition">Accounts</a>
+        <a href="/#faq" class="hover:text-white transition">FAQ</a>
+        {% if shop.supportUrl %}<a href="{{ shop.supportUrl }}" class="hover:text-white transition">Support</a>{% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main>{% block body %}{% endblock %}</main>
+
+  <footer class="border-t hairline mt-24">
+    <div class="max-w-6xl mx-auto px-4 py-10 text-sm text-white/40 flex flex-col md:flex-row justify-between gap-4">
+      <p>&copy; {{ year }} {{ shop.name }}. Accounts sold as-is (NFA).</p>
+      <p>15-minute dead-login warranty. Delivery is instant after payment.</p>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

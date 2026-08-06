@@ -1,0 +1,31 @@
+{% extends "admin/layout.njk" %}
+{% block body %}
+<div class="grid gap-6 lg:grid-cols-2">
+  <form method="post" action="/admin/replacements" class="bg-card border hairline rounded-xl p-6">
+    <p class="font-bold mb-4">File a replacement (dead login only)</p>
+    <label class="block text-sm text-white/60 mb-2">Account username</label>
+    <input name="account_username" class="w-full bg-white/[0.03] border hairline rounded-lg px-3 py-2.5 mb-4" required>
+    <label class="block text-sm text-white/60 mb-2">Category</label>
+    <select name="category" class="w-full bg-white/[0.03] border hairline rounded-lg px-3 py-2.5 mb-4">
+      <option value="login">Login doesn't work</option><option value="banned">Banned</option>
+      <option value="mfa">Locked behind MFA</option><option value="other">Other</option>
+    </select>
+    <label class="block text-sm text-white/60 mb-2">Reason</label>
+    <textarea name="reason" rows="3" class="w-full bg-white/[0.03] border hairline rounded-lg px-3 py-2.5 mb-4"></textarea>
+    <button class="bg-accent-500 hover:bg-accent-600 text-white font-bold px-5 py-2.5 rounded-lg">Submit claim</button>
+    <p class="text-xs text-white/40 mt-3">Window is 15 min from purchase. Rank/region/skins/level are not covered. Approved claims refund into your QVSP wallet.</p>
+  </form>
+  <form method="get" action="/admin/replacements" class="bg-card border hairline rounded-xl p-6 h-fit">
+    <p class="font-bold mb-4">Check a ticket</p>
+    <input name="ticket" placeholder="Ticket id" class="w-full bg-white/[0.03] border hairline rounded-lg px-3 py-2.5 mb-4">
+    <button class="bg-white/5 hover:bg-white/10 font-bold px-5 py-2.5 rounded-lg">Look up</button>
+    {% if ticket %}
+      <div class="mt-5 text-sm space-y-1 border-t hairline pt-4">
+        <p>Status: <span class="font-bold">{{ ticket.status }}</span></p>
+        {% if ticket.resolution %}<p>Resolution: {{ ticket.resolution }}</p>{% endif %}
+        {% if ticket.refund_amount %}<p>Refund: ${{ ticket.refund_amount }} → {{ ticket.credited_to }}</p>{% endif %}
+      </div>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}
